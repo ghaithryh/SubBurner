@@ -1,0 +1,382 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SubBurner" Width="1100" Height="780" MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="#10141D" AllowDrop="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="#F1F4FA" UseLayoutRounding="True">
+  <Window.TaskbarItemInfo><TaskbarItemInfo/></Window.TaskbarItemInfo>
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+    <SolidColorBrush x:Key="Ink" Color="#F1F4FA"/>
+    <SolidColorBrush x:Key="Soft" Color="#A5B0C7"/>
+    <SolidColorBrush x:Key="Panel" Color="#181E2B"/>
+    <SolidColorBrush x:Key="Raised" Color="#232B3C"/>
+    <SolidColorBrush x:Key="RaisedHover" Color="#2F394F"/>
+    <SolidColorBrush x:Key="Line" Color="#2B3447"/>
+    <SolidColorBrush x:Key="Coral" Color="#FF8468"/>
+    <LinearGradientBrush x:Key="Sunset" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FF7A5C" Offset="0"/><GradientStop Color="#FFB057" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="SunsetHover" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FF927A" Offset="0"/><GradientStop Color="#FFC27C" Offset="1"/></LinearGradientBrush>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- The little film scene on the TV before any video is chosen -->
+    <DrawingImage x:Key="Scene"><DrawingImage.Drawing><DrawingGroup ClipGeometry="M0,0 H640 V360 H0 Z">
+      <GeometryDrawing Geometry="M0,0 H640 V360 H0 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1B2350" Offset="0"/><GradientStop Color="#6A3B78" Offset="0.38"/><GradientStop Color="#F0705E" Offset="0.62"/><GradientStop Color="#FFC06A" Offset="0.8"/>
+      </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+      <GeometryDrawing Brush="#FFE7B0"><GeometryDrawing.Geometry><EllipseGeometry Center="410,212" RadiusX="46" RadiusY="46"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Brush="#B7F1F4FA"><GeometryDrawing.Geometry><GeometryGroup>
+        <EllipseGeometry Center="90,48" RadiusX="1.8" RadiusY="1.8"/><EllipseGeometry Center="205,82" RadiusX="1.4" RadiusY="1.4"/><EllipseGeometry Center="318,36" RadiusX="2" RadiusY="2"/>
+        <EllipseGeometry Center="480,64" RadiusX="1.5" RadiusY="1.5"/><EllipseGeometry Center="572,30" RadiusX="2" RadiusY="2"/><EllipseGeometry Center="148,118" RadiusX="1.2" RadiusY="1.2"/>
+      </GeometryGroup></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Brush="#7A3A63" Geometry="M0,250 L90,196 L170,238 L262,176 L356,244 L452,204 L540,246 L640,198 V360 H0 Z"/>
+      <GeometryDrawing Brush="#2C1F45" Geometry="M0,292 L120,242 L228,290 L340,252 L470,300 L560,266 L640,288 V360 H0 Z"/>
+      <GeometryDrawing Brush="#151530" Geometry="M0,326 C120,296 230,334 340,316 C460,298 540,330 640,310 V360 H0 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle Margin="-3" Stroke="#FFB057" StrokeThickness="2" RadiusX="10" RadiusY="10"/>
+    </ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style TargetType="ToolTip">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border Background="#2F394F" CornerRadius="6" Padding="10,6"><ContentPresenter TextElement.Foreground="#F1F4FA" TextElement.FontSize="12.5"/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- Tag holds the icon of a button -->
+    <ControlTemplate x:Key="ButtonBody" TargetType="Button">
+      <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock x:Name="I" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontWeight="Normal" VerticalAlignment="Center" Margin="0,1,8,0"/>
+          <ContentPresenter VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="I" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.8"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.38"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource Raised}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Padding" Value="14,8"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Template" Value="{StaticResource ButtonBody}"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource RaisedHover}"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource Sunset}"/><Setter Property="Foreground" Value="#2A1208"/>
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/><Setter Property="Padding" Value="22,12"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource SunsetHover}"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="StopStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/><Setter Property="Padding" Value="22,12"/>
+    </Style>
+    <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource Soft}"/>
+      <Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="8,5"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Raised}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger></Style.Triggers>
+    </Style>
+
+    <Style x:Key="Segment" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Foreground" Value="{StaticResource Soft}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="B" Background="Transparent" CornerRadius="6" Height="36"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4560"/><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Step" TargetType="RepeatButton">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Width" Value="44"/><Setter Property="Height" Value="36"/><Setter Property="FontSize" Value="13"/><Setter Property="Delay" Value="450"/><Setter Property="Interval" Value="110"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+        <Border x:Name="B" Background="Transparent" CornerRadius="6"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4560"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#4B5878"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="ScrollThumb" TargetType="Thumb"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
+      <Border x:Name="B" Background="#3A4560" CornerRadius="4" Margin="2,0"/>
+      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#53617F"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter></Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="12"/><Setter Property="MinWidth" Value="12"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Grid Background="Transparent"><Track x:Name="PART_Track" IsDirectionReversed="True">
+          <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+          <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>
+        </Track></Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="B" Background="Transparent" CornerRadius="6" Margin="4,0" Padding="10,8"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="B" Property="Background" Value="#3A4560"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Coral}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Tag holds the icon of a menu -->
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="36"/><Setter Property="MaxDropDownHeight" Value="330"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="440"/></DataTemplate></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid>
+          <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="B" Background="{StaticResource Raised}" CornerRadius="8">
+                <Path Data="M0,0 L4.5,4.5 L9,0" Stroke="#A5B0C7" StrokeThickness="1.6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,12,0"/>
+              </Border>
+              <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource RaisedHover}"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <DockPanel IsHitTestVisible="False" Margin="11,0,30,0">
+            <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource Coral}" VerticalAlignment="Center" Margin="0,1,9,0"/>
+            <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+          </DockPanel>
+          <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+            <Border Background="#2A3347" BorderBrush="#3A4560" BorderThickness="1" CornerRadius="10" Margin="0,5,0,0" Padding="0,5"
+                    MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+            </Border>
+          </Popup>
+        </Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ProgressBar">
+      <Setter Property="Height" Value="7"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+        <Grid><Border x:Name="PART_Track" Background="{StaticResource Raised}" CornerRadius="3.5"/>
+          <Border x:Name="PART_Indicator" Background="{StaticResource Sunset}" CornerRadius="3.5" HorizontalAlignment="Left"/></Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <DataTemplate x:Key="BadgeTemplate">
+      <Border Background="{Binding Back}" CornerRadius="5" Padding="7,2" Margin="0,0,6,0"><TextBlock Text="{Binding Text}" Foreground="{Binding Fore}" FontSize="11.5" FontWeight="SemiBold"/></Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Row">
+      <Border x:Name="Card" Background="{StaticResource Panel}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="14" Padding="13" Margin="0,0,8,10">
+        <DockPanel>
+          <Grid DockPanel.Dock="Left" Width="144" Height="81" VerticalAlignment="Top" Margin="0,0,16,0">
+            <Border CornerRadius="9"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2A2F55" Offset="0"/><GradientStop Color="#5A3560" Offset="1"/></LinearGradientBrush></Border.Background>
+              <TextBlock Text="{Binding PlaceholderIcon}" FontFamily="{StaticResource Icons}" FontSize="26" Foreground="#C9F1F4FA" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <Border CornerRadius="9"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+            <Border Background="#D910141D" CornerRadius="5" Padding="6,1,6,2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" Visibility="{Binding HasLength, Converter={StaticResource Show}}">
+              <TextBlock Text="{Binding Length}" FontSize="11.5" FontWeight="SemiBold"/></Border>
+            <Border Background="#B310141D" CornerRadius="9" Visibility="{Binding IsDone, Converter={StaticResource Show}}">
+              <Border Width="38" Height="38" CornerRadius="19" Background="#62D9AC"><TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="#0B2A1E" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Border>
+          </Grid>
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="&#xE711;" FontFamily="{StaticResource Icons}" FontSize="12" Command="{Binding Remove}" ToolTip="Remove from the list"
+                      Visibility="{Binding CanRemove, Converter={StaticResource Show}}" AutomationProperties.Name="{Binding RemoveName}" VerticalAlignment="Top" Margin="8,-4,-4,-4"/>
+              <TextBlock Text="{Binding Name}" ToolTip="{Binding Path}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTemplate}" Focusable="False"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+              <TextBlock Text="{Binding Size}" Foreground="{StaticResource Soft}" FontSize="12.5" VerticalAlignment="Center" Margin="2,0,0,0"/>
+              <TextBlock Text="{Binding Timing}" Foreground="{StaticResource Coral}" FontSize="12.5" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </StackPanel>
+            <WrapPanel Margin="0,10,0,0" Visibility="{Binding ShowChoices, Converter={StaticResource Show}}" IsEnabled="{Binding CanChoose}">
+              <ComboBox Width="232" Tag="&#xE7F0;" ToolTip="Subtitles" ItemsSource="{Binding Subtitles}" SelectedItem="{Binding Subtitle, Mode=TwoWay}" Margin="0,0,8,6" AutomationProperties.Name="Subtitles"/>
+              <ComboBox Width="164" Tag="&#xE767;" ToolTip="Audio language" ItemsSource="{Binding Audios}" SelectedItem="{Binding Audio, Mode=TwoWay}" Margin="0,0,8,6" AutomationProperties.Name="Audio language" Visibility="{Binding ShowAudio, Converter={StaticResource Show}}"/>
+              <Button Style="{StaticResource Quiet}" Tag="&#xE710;" Content="Subtitle file" ToolTip="Use a separate subtitle file" Command="{Binding AddSubtitle}" Margin="0,2,2,6"/>
+              <Button Style="{StaticResource Quiet}" Tag="&#xE8C8;" Content="Use for all" ToolTip="Pick the same languages in every other video" Command="{Binding UseForAll}" Margin="0,2,0,6" Visibility="{Binding HasOthers, Converter={StaticResource Show}}"/>
+            </WrapPanel>
+            <Button Tag="&#xE896;" Content="Download now to choose subtitles" FontSize="13" Command="{Binding DownloadNow}" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="{Binding ShowDownload, Converter={StaticResource Show}}"/>
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,8,0,2" Visibility="{Binding ShowProgress, Converter={StaticResource Show}}" AutomationProperties.Name="Progress"/>
+            <DockPanel Margin="0,5,0,0" Visibility="{Binding HasStatus, Converter={StaticResource Show}}">
+              <Button DockPanel.Dock="Right" Tag="&#xE768;" Content="Play" FontSize="13" Padding="12,6" Command="{Binding Play}" Visibility="{Binding IsDone, Converter={StaticResource Show}}" Margin="10,0,0,0"/>
+              <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="#FF8468"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid Margin="24,16,24,22">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+
+    <!-- Left: the videos -->
+    <DockPanel>
+      <DockPanel x:Name="Header" DockPanel.Dock="Top" Margin="0,0,8,14">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ClearDone" Style="{StaticResource Quiet}" Content="Clear finished" Margin="0,0,8,0" VerticalAlignment="Center"/>
+          <Button x:Name="AddMore" Tag="&#xE710;" Content="Add videos"/>
+        </StackPanel>
+        <TextBlock x:Name="Heading" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Border x:Name="Notice" DockPanel.Dock="Top" Background="#3A2F22" CornerRadius="10" Margin="0,0,8,12" Padding="14,8,8,8" Visibility="Collapsed">
+        <DockPanel>
+          <Button x:Name="NoticeButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="#FFC98A" Content="Dismiss" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="NoticeText" TextWrapping="Wrap" Foreground="#FFDDB3" FontSize="13" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+      <Grid>
+        <ListBox x:Name="List" ItemTemplate="{StaticResource Row}" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0" Padding="0" Margin="0,0,-4,0" HorizontalContentAlignment="Stretch" IsTabStop="False">
+          <!-- A plain panel: the default one keeps its old width when the window gets smaller -->
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Focusable="False" Padding="0" CanContentScroll="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ListBox.Template>
+          <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="IsTabStop" Value="False"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+        </ListBox>
+        <Grid x:Name="Empty" Background="Transparent">
+          <Rectangle x:Name="DropLine" Stroke="#46526E" StrokeThickness="2" StrokeDashArray="5 4" RadiusX="18" RadiusY="18" Fill="#151B27"/>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+            <Border Width="84" Height="84" CornerRadius="42" Background="{StaticResource Sunset}" HorizontalAlignment="Center">
+              <TextBlock Text="&#xE714;" FontFamily="{StaticResource Icons}" FontSize="36" Foreground="#2A1208" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <TextBlock Text="Drop a video or a whole season" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="27" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,22,0,0"/>
+            <TextBlock Text="You'll get a copy with the subtitles built into the picture, ready to cast to your TV. Your originals stay as they are."
+                       Foreground="{StaticResource Soft}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="400" Margin="0,10,0,24" LineHeight="22"/>
+            <Button x:Name="Choose" Style="{StaticResource Primary}" Tag="&#xE838;" Content="Choose videos" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </DockPanel>
+
+    <!-- Right: the TV and the settings -->
+    <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="18" Padding="20">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+          <Button x:Name="Go" Style="{StaticResource Primary}" Content="Convert"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-20,-20,-20,0" Padding="20,24,20,0">
+          <StackPanel>
+            <Grid Height="172">
+              <!-- The glow repeats the picture, like light from a TV on the wall behind it -->
+              <Image x:Name="Glow" Stretch="Fill" Opacity="0.55" Margin="6,8,6,2"><Image.Effect><BlurEffect Radius="44" RenderingBias="Performance"/></Image.Effect></Image>
+              <Border x:Name="Tv" Background="#05070B" CornerRadius="10" Padding="5">
+                <Grid x:Name="Screen" ClipToBounds="True"><Image x:Name="Picture" Stretch="Uniform"/><MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" ScrubbingEnabled="True" Stretch="Uniform" Visibility="Collapsed"/></Grid>
+              </Border>
+              <Button x:Name="Bigger" Background="#B3101420" Padding="7" Margin="11" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" ToolTip="Open a bigger preview" AutomationProperties.Name="Open a bigger preview">
+                <TextBlock Text="&#xE740;" FontFamily="{StaticResource Icons}" FontSize="13"/>
+              </Button>
+            </Grid>
+            <Rectangle Width="96" Height="5" RadiusX="2.5" RadiusY="2.5" Fill="#3A4560" Margin="0,9,0,0" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="PreviewName" Foreground="{StaticResource Soft}" FontSize="12.5" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,14,0,0"/>
+
+            <DockPanel Margin="0,16,0,6" MinHeight="27">
+              <Button x:Name="TimingReset" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Reset" ToolTip="Back to the original timing" Visibility="Collapsed"/>
+              <Button x:Name="TimingAll" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Use for all" ToolTip="Use this timing for every other video too" AutomationProperties.Name="Use this timing for all videos" Visibility="Collapsed"/>
+              <TextBlock Text="Subtitle timing" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border x:Name="TimingBar" Background="{StaticResource Raised}" CornerRadius="9" Padding="3">
+              <DockPanel>
+                <RepeatButton x:Name="Earlier1" DockPanel.Dock="Left" Style="{StaticResource Step}" Content="-1" ToolTip="1 second earlier" AutomationProperties.Name="1 second earlier"/>
+                <RepeatButton x:Name="Earlier01" DockPanel.Dock="Left" Style="{StaticResource Step}" Content="-0.1" ToolTip="A little earlier" AutomationProperties.Name="0.1 seconds earlier"/>
+                <RepeatButton x:Name="Later1" DockPanel.Dock="Right" Style="{StaticResource Step}" Content="+1" ToolTip="1 second later" AutomationProperties.Name="1 second later"/>
+                <RepeatButton x:Name="Later01" DockPanel.Dock="Right" Style="{StaticResource Step}" Content="+0.1" ToolTip="A little later" AutomationProperties.Name="0.1 seconds later"/>
+                <TextBlock x:Name="TimingText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+              </DockPanel>
+            </Border>
+            <UniformGrid x:Name="TestBar" Rows="1" Margin="-3,8,-3,0">
+              <Button x:Name="Test0" Tag="&#xE768;" Content="Start" FontSize="13" Padding="8,8" Margin="3,0" ToolTip="Test 15 seconds near the start" AutomationProperties.Name="Test near the start"/>
+              <Button x:Name="Test1" Tag="&#xE768;" Content="Middle" FontSize="13" Padding="8,8" Margin="3,0" ToolTip="Test 15 seconds from the middle" AutomationProperties.Name="Test in the middle"/>
+              <Button x:Name="Test2" Tag="&#xE768;" Content="End" FontSize="13" Padding="8,8" Margin="3,0" ToolTip="Test 15 seconds near the end" AutomationProperties.Name="Test near the end"/>
+            </UniformGrid>
+            <DockPanel Margin="0,5,0,0" MinHeight="27">
+              <Button x:Name="TestStop" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Stop test" VerticalAlignment="Top" Visibility="Collapsed"/>
+              <TextBlock x:Name="TestText" Foreground="{StaticResource Soft}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+
+            <TextBlock Text="Subtitle size" FontWeight="SemiBold" Margin="0,12,0,8"/>
+            <Border Background="{StaticResource Raised}" CornerRadius="9" Padding="3">
+              <UniformGrid Rows="1">
+                <RadioButton x:Name="Size0" Style="{StaticResource Segment}" GroupName="Size" FontSize="12" Content="Aa" ToolTip="Small" AutomationProperties.Name="Small subtitles"/>
+                <RadioButton x:Name="Size1" Style="{StaticResource Segment}" GroupName="Size" FontSize="15" Content="Aa" ToolTip="Medium" AutomationProperties.Name="Medium subtitles"/>
+                <RadioButton x:Name="Size2" Style="{StaticResource Segment}" GroupName="Size" FontSize="18" Content="Aa" ToolTip="Large" AutomationProperties.Name="Large subtitles"/>
+                <RadioButton x:Name="Size3" Style="{StaticResource Segment}" GroupName="Size" FontSize="21" Content="Aa" ToolTip="Extra large" AutomationProperties.Name="Extra large subtitles"/>
+              </UniformGrid>
+            </Border>
+            <TextBlock x:Name="SizeNote" Foreground="{StaticResource Soft}" FontSize="12.5" TextWrapping="Wrap" Margin="0,7,0,0" Visibility="Collapsed"/>
+
+            <TextBlock Text="Save to" FontWeight="SemiBold" Margin="0,20,0,8"/>
+            <Border Background="{StaticResource Raised}" CornerRadius="9" Padding="12,4,4,4">
+              <DockPanel>
+                <Button x:Name="ChangeFolder" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Change" AutomationProperties.Name="Change the save folder"/>
+                <Button x:Name="OpenFolder" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Open" AutomationProperties.Name="Open the save folder"/>
+                <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource Coral}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- The big preview, over everything else -->
+    <Grid x:Name="Big" Grid.ColumnSpan="3" Margin="-24,-16,-24,-22" Background="#E6080B12" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="Bigger preview">
+      <Border Background="{StaticResource Panel}" CornerRadius="18" Padding="20,12,20,18" Margin="24,18">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,-8,10">
+            <Button x:Name="BigClose" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Padding="9" ToolTip="Close (Esc)" AutomationProperties.Name="Close the bigger preview">
+              <TextBlock Text="&#xE711;" FontFamily="{StaticResource Icons}" FontSize="14"/>
+            </Button>
+            <TextBlock x:Name="BigName" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          </DockPanel>
+          <!-- Size on the left, timing on the right -->
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Size" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,12,0"/>
+              <Border x:Name="BigSizes" Background="{StaticResource Raised}" CornerRadius="9" Padding="3">
+                <UniformGrid Rows="1" Width="216">
+                  <RadioButton x:Name="BigSize0" Style="{StaticResource Segment}" GroupName="BigSize" FontSize="12" Content="Aa" ToolTip="Small" AutomationProperties.Name="Small subtitles"/>
+                  <RadioButton x:Name="BigSize1" Style="{StaticResource Segment}" GroupName="BigSize" FontSize="15" Content="Aa" ToolTip="Medium" AutomationProperties.Name="Medium subtitles"/>
+                  <RadioButton x:Name="BigSize2" Style="{StaticResource Segment}" GroupName="BigSize" FontSize="18" Content="Aa" ToolTip="Large" AutomationProperties.Name="Large subtitles"/>
+                  <RadioButton x:Name="BigSize3" Style="{StaticResource Segment}" GroupName="BigSize" FontSize="21" Content="Aa" ToolTip="Extra large" AutomationProperties.Name="Extra large subtitles"/>
+                </UniformGrid>
+              </Border>
+              <TextBlock x:Name="BigOwnSize" Text="Set by this video's subtitles" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" MinHeight="42">
+              <Button x:Name="BigTimingReset" Style="{StaticResource Quiet}" Content="Reset" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Back to the original timing" Visibility="Hidden"/>
+              <TextBlock Text="Timing" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <Border Background="{StaticResource Raised}" CornerRadius="9" Padding="3">
+                <StackPanel Orientation="Horizontal">
+                  <RepeatButton x:Name="BigEarlier1" Style="{StaticResource Step}" Content="-1" ToolTip="1 second earlier" AutomationProperties.Name="1 second earlier"/>
+                  <RepeatButton x:Name="BigEarlier01" Style="{StaticResource Step}" Content="-0.1" ToolTip="A little earlier" AutomationProperties.Name="0.1 seconds earlier"/>
+                  <TextBlock x:Name="BigTimingText" Width="104" TextAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold"/>
+                  <RepeatButton x:Name="BigLater01" Style="{StaticResource Step}" Content="+0.1" ToolTip="A little later" AutomationProperties.Name="0.1 seconds later"/>
+                  <RepeatButton x:Name="BigLater1" Style="{StaticResource Step}" Content="+1" ToolTip="1 second later" AutomationProperties.Name="1 second later"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="BigTest0" Tag="&#xE768;" Content="Start" FontSize="13" Padding="14,8" Margin="0,0,6,0" AutomationProperties.Name="Test near the start"/>
+              <Button x:Name="BigTest1" Tag="&#xE768;" Content="Middle" FontSize="13" Padding="14,8" Margin="0,0,6,0" AutomationProperties.Name="Test in the middle"/>
+              <Button x:Name="BigTest2" Tag="&#xE768;" Content="End" FontSize="13" Padding="14,8" AutomationProperties.Name="Test near the end"/>
+            </StackPanel>
+            <TextBlock x:Name="BigText" Foreground="{StaticResource Soft}" FontSize="12.5" TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="16,0,2,0" AutomationProperties.LiveSetting="Polite"/>
+          </DockPanel>
+          <Grid x:Name="BigScreen" Background="#05070B" ClipToBounds="True" Cursor="Hand">
+            <Image x:Name="BigPicture" Stretch="Uniform" Opacity="0.35"/>
+            <MediaElement x:Name="BigPlayer" LoadedBehavior="Manual" UnloadedBehavior="Close" ScrubbingEnabled="True" Stretch="Uniform" Visibility="Collapsed"/>
+            <Border x:Name="BigPaused" Width="76" Height="76" CornerRadius="38" Background="#CC101420" Visibility="Collapsed" IsHitTestVisible="False">
+              <TextBlock Text="&#xE768;" FontFamily="{StaticResource Icons}" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0"/>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
